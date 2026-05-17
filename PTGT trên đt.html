@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Giao Thông App</title>
+
+<style>
+body{
+margin:0;
+font-family: Arial;
+background: linear-gradient(#dff6ff,#e8ffe8);
+display:flex;
+justify-content:center;
+}
+
+/* APP FRAME */
+.app{
+width:100%;
+max-width:420px;
+height:100vh;
+background:#fff;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+display:flex;
+flex-direction:column;
+border-radius:20px;
+overflow:hidden;
+position:relative;
+}
+
+/* HEADER */
+.header{
+background:#2e7d32;
+color:white;
+text-align:center;
+padding:12px;
+font-size:18px;
+font-weight:bold;
+}
+
+/* SCORE */
+.score{
+text-align:center;
+padding:8px;
+font-size:16px;
+background:#f1f8e9;
+}
+
+/* ZONES */
+.zones{
+display:flex;
+flex:1;
+gap:8px;
+padding:10px;
+}
+
+.zone{
+flex:1;
+border:2px dashed #bbb;
+border-radius:12px;
+display:flex;
+flex-direction:column;
+align-items:center;
+padding:5px;
+overflow:auto;
+}
+
+.zone-title{
+font-size:14px;
+margin-bottom:5px;
+}
+
+.sky{ background:#e3f2fd; }
+.sea{ background:#e0f7fa; }
+.road{ background:#fbe9e7; }
+
+/* ITEMS AREA */
+.items{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+padding:10px;
+justify-content:center;
+background:#fafafa;
+}
+
+/* CARD ITEM */
+.item{
+font-size:38px;
+background:white;
+padding:10px;
+border-radius:12px;
+box-shadow:0 3px 8px rgba(0,0,0,0.15);
+cursor:pointer;
+user-select:none;
+touch-action:none;
+transition:0.2s;
+}
+
+.item:active{
+transform:scale(1.2);
+}
+
+/* BUTTON */
+.btn{
+padding:10px;
+margin:5px;
+border:none;
+border-radius:10px;
+background:#2e7d32;
+color:white;
+font-size:16px;
+}
+
+/* AI */
+.ai{
+position:absolute;
+bottom:80px;
+left:10px;
+right:10px;
+background:white;
+padding:10px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+display:none;
+}
+
+/* WIN SCREEN */
+.win{
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.7);
+display:none;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+color:white;
+font-size:24px;
+text-align:center;
+}
+
+.win button{
+margin-top:10px;
+padding:10px 15px;
+border:none;
+border-radius:10px;
+background:#4caf50;
+color:white;
+font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">🚗 Game Giao Thông AI</div>
+
+<div class="score">⭐ Điểm: <span id="score">0</span></div>
+
+<div class="zones">
+
+<div class="zone sky" id="sky" ondragover="event.preventDefault()" ondrop="drop(event,'sky')">
+<div class="zone-title">🌤 Bầu trời</div>
+</div>
+
+<div class="zone sea" id="sea" ondragover="event.preventDefault()" ondrop="drop(event,'sea')">
+<div class="zone-title">🌊 Biển</div>
+</div>
+
+<div class="zone road" id="road" ondragover="event.preventDefault()" ondrop="drop(event,'road')">
+<div class="zone-title">🛣 Đường</div>
+</div>
+
+</div>
+
+<div class="items" id="items">
+
+<div class="item" draggable="true" data-type="sky">✈️</div>
+<div class="item" draggable="true" data-type="sky">🚁</div>
+
+<div class="item" draggable="true" data-type="sea">🚢</div>
+<div class="item" draggable="true" data-type="sea">⛵</div>
+<div class="item" draggable="true" data-type="sea">🛶</div>
+
+<div class="item" draggable="true" data-type="road">🚗</div>
+<div class="item" draggable="true" data-type="road">🚌</div>
+<div class="item" draggable="true" data-type="road">🚲</div>
+<div class="item" draggable="true" data-type="road">🏍️</div>
+
+</div>
+
+<div class="ai" id="aiBox"></div>
+
+<button class="btn" onclick="resetGame()">🔁 Chơi lại</button>
+
+<div class="win" id="win">
+🎉 Hoàn thành rồi! 🎉
+<button onclick="resetGame()">Chơi lại</button>
+</div>
+
+</div>
+
+<script>
+
+let dragged=null;
+let score=0;
+
+document.querySelectorAll('.item').forEach(el=>{
+el.addEventListener('dragstart',()=>dragged=el);
+});
+
+/* DROP */
+function drop(e,zone){
+e.preventDefault();
+
+let type=dragged.dataset.type;
+
+if(type===zone){
+document.getElementById(zone).appendChild(dragged);
+score+=10;
+document.getElementById("score").innerText=score;
+hideAI();
+checkWin();
+}else{
+showAI("Sai rồi 😄 thử lại nhé!");
+}
+}
+
+/* AI */
+function showAI(text){
+let box=document.getElementById("aiBox");
+box.innerText=text;
+box.style.display="block";
+setTimeout(()=>box.style.display="none",2000);
+}
+
+function hideAI(){
+document.getElementById("aiBox").style.display="none";
+}
+
+/* WIN */
+function checkWin(){
+if(score===90){
+document.getElementById("win").style.display="flex";
+}
+}
+
+/* RESET */
+function resetGame(){
+location.reload();
+}
+
+/* TOUCH SUPPORT (mobile drag) */
+document.querySelectorAll('.item').forEach(el=>{
+
+let offsetX,offsetY;
+
+el.addEventListener("touchstart",e=>{
+dragged=el;
+let t=e.touches[0];
+offsetX=t.clientX;
+offsetY=t.clientY;
+});
+
+el.addEventListener("touchend",e=>{
+let zones=document.querySelectorAll('.zone');
+let touch=e.changedTouches[0];
+
+zones.forEach(z=>{
+let r=z.getBoundingClientRect();
+if(
+touch.clientX>r.left &&
+touch.clientX<r.right &&
+touch.clientY>r.top &&
+touch.clientY<r.bottom
+){
+drop({preventDefault(){}, target:z}, z.id);
+}
+});
+});
+
+});
+
+</script>
+
+</body>
+</html>
